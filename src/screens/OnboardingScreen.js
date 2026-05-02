@@ -1,48 +1,59 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography } from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import { Typography } from '../theme/colors';
 import HoneyButton from '../components/HoneyButton';
 import HexagonBackground from '../components/HexagonBackground';
 
 export default function OnboardingScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <HexagonBackground />
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.logoContainer}>
+        <View style={styles.centerContent}>
           <Image
-            source={require("../assets/bee_mascot.png")}
-            style={styles.logoImage}
+            source={require("../assets/glowy_logo.png")}
+            style={[styles.logoImage, { shadowColor: colors.primary, shadowRadius: 20, shadowOpacity: 0.8, shadowOffset: { width: 0, height: 0 } }]}
           />
-          <Text style={styles.title}>Hive Mind</Text>
-          <Text style={styles.subtitle}>Your AI-powered study companion</Text>
+          
+          <View style={styles.titleContainer}>
+            <Text style={[styles.title, { color: colors.primary }]}>Hive Mind</Text>
+            <View style={[styles.underline, { backgroundColor: colors.primary }]} />
+          </View>
+
+          <Text style={[styles.tagline, { color: colors.textSecondary }]}>
+            Your collective intelligence hub
+          </Text>
+
+          <View style={styles.quoteBox}>
+            <Text style={[styles.quote, { color: colors.text }]}>
+              "Synchronize your focus, trade your knowledge, and build your empire of wisdom."
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.features}>
-          <View style={styles.featureRow}>
-            <Text style={styles.iconText}>🔥</Text>
-            <Text style={styles.featureText}>Build daily study streaks</Text>
-          </View>
-          <View style={styles.featureRow}>
-            <Text style={styles.iconText}>🐝</Text>
-            <Text style={styles.featureText}>Ask Honey anything</Text>
-          </View>
-          <View style={styles.featureRow}>
-            <Text style={styles.iconText}>🧠</Text>
-            <Text style={styles.featureText}>Master weak topics</Text>
-          </View>
-        </View>
-
-        <View style={styles.actionContainer}>
+        <View style={styles.footer}>
           <HoneyButton
             title="Get Started"
             onPress={() => navigation.navigate("MainTabs")}
             icon="arrow-forward"
           />
+          
+          <TouchableOpacity 
+            style={styles.loginLink}
+            onPress={() => navigation.navigate("MainTabs")}
+          >
+            <Text style={[styles.loginText, { color: colors.textSecondary }]}>
+              Already a member? <Text style={{ color: colors.primary, fontWeight: 'bold' }}>Login</Text>
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -52,61 +63,74 @@ export default function OnboardingScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    height: '100%',
-    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 24,
+    padding: 32,
     flexGrow: 1,
     justifyContent: 'space-between',
-    paddingBottom: 60,
+    alignItems: 'center',
   },
-  logoContainer: {
+  centerContent: {
     alignItems: 'center',
     marginTop: 60,
+    width: '100%',
   },
   logoImage: {
-    width: 140,
-    height: 140,
+    width: 180,
+    height: 180,
     resizeMode: 'contain',
-    borderRadius: 70, // In case it's not perfectly transparent
-    borderWidth: 2,
-    borderColor: Colors.primary,
+    marginBottom: 20,
+  },
+  titleContainer: {
+    alignItems: 'center',
+    marginBottom: 8,
   },
   title: {
-    ...Typography.h1,
-    color: Colors.primary,
-    marginTop: 20,
+    fontSize: 48,
+    fontWeight: '900',
+    letterSpacing: -1,
+    textShadowColor: 'rgba(251, 192, 45, 0.3)',
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 10,
   },
-  subtitle: {
-    ...Typography.body,
-    marginTop: 10,
+  underline: {
+    height: 4,
+    width: 60,
+    borderRadius: 2,
+    marginTop: -4,
+  },
+  tagline: {
+    fontSize: 16,
+    textTransform: 'uppercase',
+    letterSpacing: 2,
+    fontWeight: '600',
+    marginBottom: 40,
     textAlign: 'center',
   },
-  features: {
-    marginTop: 40,
+  quoteBox: {
+    paddingHorizontal: 20,
+    marginTop: 20,
+  },
+  quote: {
+    fontSize: 20,
+    lineHeight: 32,
+    textAlign: 'center',
+    fontStyle: 'italic',
+    opacity: 0.9,
+  },
+  footer: {
+    width: '100%',
+    marginBottom: 40,
     gap: 20,
   },
-  featureRow: {
-    flexDirection: 'row',
+  loginLink: {
     alignItems: 'center',
-    backgroundColor: Colors.surface,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    paddingVertical: 10,
   },
-  iconText: {
-    fontSize: 28,
-  },
-  featureText: {
-    ...Typography.h3,
-    marginLeft: 16,
-  },
-  actionContainer: {
-    marginBottom: 40,
+  loginText: {
+    fontSize: 14,
   }
 });

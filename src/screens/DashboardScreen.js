@@ -1,102 +1,65 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography } from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import { Typography } from '../theme/colors';
 import GlassCard from '../components/GlassCard';
 import HexagonBackground from '../components/HexagonBackground';
 import { Ionicons } from '@expo/vector-icons';
 
+const QUOTES = [
+  "Small progress is still progress.",
+  "Your mind is a hive of potential.",
+  "Focus on the step, not the mountain.",
+  "Keep buzzing toward your goals.",
+  "Simple is the ultimate sophistication.",
+  "One task at a time."
+];
+
 export default function DashboardScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
+  const [quote, setQuote] = useState("");
+
+  useEffect(() => {
+    setQuote(QUOTES[Math.floor(Math.random() * QUOTES.length)]);
+  }, []);
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <HexagonBackground />
-      <ScrollView 
-        style={styles.scrollView} 
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={true}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <View>
-            <Text style={Typography.h1}>Welcome back, Nandhana</Text>
-            <Text style={[Typography.body, { marginTop: 4 }]}>Let's focus and get things done</Text>
-          </View>
-          <Image source={require('../assets/bee_mascot.png')} style={styles.avatar} />
+      <View style={styles.content}>
+        
+        {/* Simplified Logo */}
+        <View style={styles.logoContainer}>
+          <Image 
+            source={require('../assets/glowy_logo.png')} 
+            style={[styles.logo, { shadowColor: colors.primary, shadowRadius: 15, shadowOpacity: 0.6, shadowOffset: { width: 0, height: 0 } }]} 
+          />
+          <Text style={[styles.appName, { color: colors.primary }]}>Hive Mind</Text>
         </View>
 
-        {/* Today's Plan Card */}
-        <GlassCard style={styles.planCard}>
-          <View style={styles.planHeader}>
-            <Text style={styles.planSubtitle}>Today's Focus</Text>
-            <Text style={styles.planTime}>🕒 45 min</Text>
-          </View>
-          <Text style={styles.planTitle}>Data Structures</Text>
-          <Text style={styles.planTopic}>Binary Search Trees</Text>
-          <TouchableOpacity 
-            style={styles.focusButton}
-            onPress={() => navigation.navigate('Focus')}
-          >
-            <Text style={styles.focusButtonText}>Start Focus</Text>
-          </TouchableOpacity>
-        </GlassCard>
+        {/* Dynamic Minimal Quote */}
+        <Text style={[styles.quoteText, { color: colors.textSecondary }]}>
+          "{quote}"
+        </Text>
 
-        {/* Quick Stats Row */}
-        <View style={styles.statsRow}>
-          <View style={styles.statBox}>
-            <Ionicons name="time" size={20} color={Colors.primary} />
-            <Text style={styles.statValue}>2h 15m</Text>
-            <Text style={styles.statLabel}>Study Time</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Ionicons name="checkmark-circle" size={20} color={Colors.primary} />
-            <Text style={styles.statValue}>3</Text>
-            <Text style={styles.statLabel}>Sessions</Text>
-          </View>
-          <View style={styles.statBox}>
-            <Ionicons name="flame" size={20} color={Colors.greenAccent} />
-            <Text style={styles.statValue}>6 days</Text>
-            <Text style={styles.statLabel}>Streak</Text>
-          </View>
+        {/* Minimal Score/Streak Row */}
+        <View style={styles.streakRow}>
+          <Text style={[styles.streakText, { color: colors.text }]}>🔥 12 Days</Text>
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <Text style={[styles.streakText, { color: colors.text }]}>🐝 840 Score</Text>
         </View>
 
-        {/* Quick Access Grid */}
-        <Text style={[Typography.h2, styles.sectionTitle]}>Quick Access</Text>
-        <View style={styles.grid}>
-          <TouchableOpacity style={styles.gridItem}>
-            <GlassCard style={[styles.gridCard, { borderLeftColor: Colors.primary, borderLeftWidth: 4 }]}>
-              <Text style={styles.gridIcon}>🧠</Text>
-              <Text style={styles.gridTitle}>AI Quiz</Text>
-              <Text style={styles.gridSub}>Test your knowledge</Text>
-            </GlassCard>
-          </TouchableOpacity>
+        {/* One Main Action */}
+        <TouchableOpacity 
+          style={[styles.actionButton, { backgroundColor: colors.primary }]}
+          onPress={() => navigation.navigate('Plan')}
+        >
+          <Text style={styles.actionText}>Go to Today's Plan</Text>
+          <Ionicons name="arrow-forward" size={18} color="#000" />
+        </TouchableOpacity>
 
-          <TouchableOpacity style={styles.gridItem}>
-            <GlassCard style={[styles.gridCard, { borderLeftColor: Colors.purpleAccent, borderLeftWidth: 4 }]}>
-              <Text style={styles.gridIcon}>📚</Text>
-              <Text style={styles.gridTitle}>Library Mode</Text>
-              <Text style={styles.gridSub}>128 users studying</Text>
-            </GlassCard>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.gridItem}>
-            <GlassCard style={[styles.gridCard, { borderLeftColor: Colors.greenAccent, borderLeftWidth: 4 }]}>
-              <Text style={styles.gridIcon}>🏆</Text>
-              <Text style={styles.gridTitle}>Leaderboard</Text>
-              <Text style={styles.gridSub}>See your rank</Text>
-            </GlassCard>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.gridItem}>
-            <GlassCard style={[styles.gridCard, { borderLeftColor: Colors.blueAccent, borderLeftWidth: 4 }]}>
-              <Text style={styles.gridIcon}>🤝</Text>
-              <Text style={styles.gridTitle}>Study Partner</Text>
-              <Text style={styles.gridSub}>Connect & compete</Text>
-            </GlassCard>
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ height: 100 }} />
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -104,129 +67,65 @@ export default function DashboardScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: Colors.background,
-    height: '100%',
   },
-  scrollView: {
+  content: {
     flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 32,
   },
-  scrollContent: { 
-    padding: 20,
-    flexGrow: 1,
-    paddingBottom:40,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  logoContainer: {
     alignItems: 'center',
     marginBottom: 24,
   },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    borderWidth: 2,
-    borderColor: Colors.primary,
+  logo: {
+    width: 140,
+    height: 140,
+    resizeMode: 'contain',
   },
-  planCard: {
-    padding: 24,
-    marginBottom: 24,
-    backgroundColor: 'rgba(251, 192, 45, 0.08)',
-    borderColor: 'rgba(251, 192, 45, 0.3)',
-    borderWidth: 1,
-  },
-  planHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  planSubtitle: {
-    ...Typography.caption,
-    color: Colors.textSecondary,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  planTime: {
-    ...Typography.caption,
-    color: Colors.primary,
-    fontWeight: 'bold',
-  },
-  planTitle: {
+  appName: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: Colors.text,
-    marginTop: 12,
+    marginTop: 8,
+    letterSpacing: 1,
   },
-  planTopic: {
-    ...Typography.body,
-    color: Colors.textSecondary,
-    marginBottom: 24,
+  quoteText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    textAlign: 'center',
+    marginBottom: 48,
+    paddingHorizontal: 20,
   },
-  focusButton: {
-    backgroundColor: Colors.primary,
-    paddingVertical: 16,
-    borderRadius: 12,
+  streakRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: Colors.primary,
+    marginBottom: 48,
+  },
+  streakText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  divider: {
+    width: 1,
+    height: 20,
+    marginHorizontal: 16,
+  },
+  actionButton: {
+    flexDirection: 'row',
+    paddingHorizontal: 32,
+    paddingVertical: 16,
+    borderRadius: 30,
+    alignItems: 'center',
+    gap: 12,
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
     elevation: 5,
   },
-  focusButtonText: {
+  actionText: {
     color: '#000',
     fontWeight: 'bold',
     fontSize: 16,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 32,
-    paddingHorizontal: 4,
-  },
-  statBox: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statValue: {
-    ...Typography.h3,
-    marginTop: 8,
-    color: Colors.text,
-  },
-  statLabel: {
-    ...Typography.small,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  sectionTitle: {
-    marginBottom: 16,
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  gridItem: {
-    width: '48%',
-  },
-  gridCard: {
-    padding: 16,
-    height: 120,
-    justifyContent: 'center',
-  },
-  gridIcon: {
-    fontSize: 24,
-    marginBottom: 8,
-  },
-  gridTitle: {
-    ...Typography.h3,
-    fontSize: 16,
-  },
-  gridSub: {
-    ...Typography.small,
-    color: Colors.textSecondary,
-    marginTop: 4,
   }
 });

@@ -12,21 +12,16 @@ import FocusTimerScreen from './src/screens/FocusTimerScreen';
 import PlannerScreen from './src/screens/PlannerScreen';
 import StatsScreen from './src/screens/StatsScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import HubScreen from './src/screens/HubScreen';
 
-import { Colors } from './src/theme/colors';
+import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const MyTheme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: Colors.background,
-  },
-};
-
 function MainTabs() {
+  const { colors } = useTheme();
+  
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -36,23 +31,23 @@ function MainTabs() {
 
           if (route.name === 'Home') {
             iconName = focused ? 'home' : 'home-outline';
-          } else if (route.name === 'Focus') {
-            iconName = focused ? 'target' : 'disc-outline';
-          } else if (route.name === 'Planner') {
+          } else if (route.name === 'Plan') {
             iconName = focused ? 'calendar' : 'calendar-outline';
-          } else if (route.name === 'Stats') {
-            iconName = focused ? 'bar-chart' : 'bar-chart-outline';
+          } else if (route.name === 'Hub') {
+            iconName = focused ? 'grid' : 'grid-outline';
+          } else if (route.name === 'Focus') {
+            iconName = focused ? 'timer' : 'timer-outline';
           } else if (route.name === 'Profile') {
             iconName = focused ? 'person' : 'person-outline';
           }
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textSecondary,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
         tabBarStyle: {
-          backgroundColor: Colors.surface,
-          borderTopColor: Colors.border,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
           paddingTop: 5,
           paddingBottom: 5,
           height: 60,
@@ -63,31 +58,58 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={DashboardScreen} />
+      <Tab.Screen name="Plan" component={PlannerScreen} />
+      <Tab.Screen name="Hub" component={HubScreen} />
       <Tab.Screen name="Focus" component={FocusTimerScreen} />
-      <Tab.Screen name="Planner" component={PlannerScreen} />
-      <Tab.Screen name="Stats" component={StatsScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
+  );
+}
+
+import MarketplaceScreen from './src/screens/MarketplaceScreen';
+import PartnerSystemScreen from './src/screens/PartnerSystemScreen';
+import CollabRoomScreen from './src/screens/CollabRoomScreen';
+
+function NavigationWrapper() {
+  const { colors, isDark } = useTheme();
+  
+  const MyTheme = {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+    },
+  };
+
+  return (
+    <NavigationContainer theme={MyTheme}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <Stack.Navigator 
+        initialRouteName="Onboarding"
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background }
+        }}
+      >
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+        <Stack.Screen name="MainTabs" component={MainTabs} />
+        <Stack.Screen name="Marketplace" component={MarketplaceScreen} />
+        <Stack.Screen name="Partner" component={PartnerSystemScreen} />
+        <Stack.Screen name="CollabRoom" component={CollabRoomScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
-      <NavigationContainer theme={MyTheme}>
-        <Stack.Navigator 
-          initialRouteName="Onboarding"
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: Colors.background }
-          }}
-        >
-          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-          <Stack.Screen name="MainTabs" component={MainTabs} />
-          {/* We keep FocusTimer as a modal for quick access if needed, or just let it live in the tabs */}
-        </Stack.Navigator>
-      </NavigationContainer>
+      <ThemeProvider>
+        <NavigationWrapper />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

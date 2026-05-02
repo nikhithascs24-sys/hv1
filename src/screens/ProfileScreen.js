@@ -1,73 +1,94 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Switch } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography } from '../theme/colors';
+import { useTheme } from '../theme/ThemeContext';
+import { Typography } from '../theme/colors';
 import GlassCard from '../components/GlassCard';
 import HexagonBackground from '../components/HexagonBackground';
 import { Ionicons } from '@expo/vector-icons';
-import Svg, { Polygon } from 'react-native-svg';
 
 export default function ProfileScreen() {
+  const { colors, isDark, toggleTheme } = useTheme();
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <HexagonBackground />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={Typography.h1}>Profile</Text>
+          <Text style={[Typography.h1, { color: colors.text }]}>Profile</Text>
           <TouchableOpacity>
-            <Ionicons name="settings-outline" size={24} color={Colors.text} />
+            <Ionicons name="settings-outline" size={24} color={colors.text} />
           </TouchableOpacity>
         </View>
 
         <View style={styles.profileInfo}>
-          <Image source={require('../assets/bee_mascot.png')} style={styles.avatar} />
-          <Text style={[Typography.h2, { marginTop: 16 }]}>Nandhana</Text>
-          <View style={styles.proBadge}>
-            <Text style={styles.proText}>Pro Member</Text>
+          <Image 
+            source={require('../assets/glowy_logo.png')} 
+            style={[styles.avatar, { shadowColor: colors.primary, shadowRadius: 10, shadowOpacity: 0.5, shadowOffset: { width: 0, height: 0 } }]} 
+          />
+          <Text style={[Typography.h2, { color: colors.text, marginTop: 16 }]}>Nandhana</Text>
+          <View style={[styles.proBadge, { borderColor: colors.primary, backgroundColor: isDark ? 'rgba(251, 192, 45, 0.2)' : 'rgba(251, 192, 45, 0.1)' }]}>
+            <Text style={[styles.proText, { color: colors.primary }]}>Pro Member</Text>
           </View>
         </View>
 
+        {/* Theme Toggle */}
+        <GlassCard style={styles.themeToggleCard}>
+          <View style={styles.themeToggleRow}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Ionicons name={isDark ? "moon" : "sunny"} size={20} color={colors.primary} />
+              <Text style={[Typography.body, { color: colors.text, marginLeft: 12 }]}>Dark Mode</Text>
+            </View>
+            <Switch
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor={isDark ? colors.white : '#f4f3f4'}
+            />
+          </View>
+        </GlassCard>
+
         <View style={styles.statsRow}>
           <GlassCard style={styles.statCard}>
-            <Text style={Typography.h2}>342</Text>
-            <Text style={Typography.caption}>Hive Score</Text>
+            <Text style={[Typography.h2, { color: colors.text }]}>342</Text>
+            <Text style={[Typography.caption, { color: colors.textSecondary }]}>Hive Score</Text>
           </GlassCard>
           <GlassCard style={styles.statCard}>
-            <Text style={Typography.h2}>12</Text>
-            <Text style={Typography.caption}>Day Streak</Text>
+            <Text style={[Typography.h2, { color: colors.text }]}>12</Text>
+            <Text style={[Typography.caption, { color: colors.textSecondary }]}>Day Streak</Text>
           </GlassCard>
         </View>
 
         <View style={styles.section}>
-          <Text style={[Typography.h3, { marginBottom: 16 }]}>Achievements</Text>
+          <Text style={[Typography.h3, { color: colors.text, marginBottom: 16 }]}>Achievements</Text>
           
           <GlassCard style={styles.achievementCard}>
-            <View style={styles.achievementIcon}>
+            <View style={[styles.achievementIcon, { backgroundColor: colors.surfaceHighlight }]}>
               <Text style={{ fontSize: 24 }}>🌅</Text>
             </View>
             <View style={styles.achievementText}>
-              <Text style={Typography.h3}>Early Bird</Text>
-              <Text style={Typography.caption}>Studied before 8 AM for 5 days</Text>
+              <Text style={[Typography.h3, { color: colors.text }]}>Early Bird</Text>
+              <Text style={[Typography.caption, { color: colors.textSecondary }]}>Studied before 8 AM for 5 days</Text>
             </View>
           </GlassCard>
 
           <GlassCard style={styles.achievementCard}>
-            <View style={styles.achievementIcon}>
+            <View style={[styles.achievementIcon, { backgroundColor: colors.surfaceHighlight }]}>
               <Text style={{ fontSize: 24 }}>🎯</Text>
             </View>
             <View style={styles.achievementText}>
-              <Text style={Typography.h3}>Deep Focus</Text>
-              <Text style={Typography.caption}>Completed a 2-hour session</Text>
+              <Text style={[Typography.h3, { color: colors.text }]}>Deep Focus</Text>
+              <Text style={[Typography.caption, { color: colors.textSecondary }]}>Completed a 2-hour session</Text>
             </View>
           </GlassCard>
 
           <GlassCard style={styles.achievementCard}>
-            <View style={styles.achievementIcon}>
+            <View style={[styles.achievementIcon, { backgroundColor: colors.surfaceHighlight }]}>
               <Text style={{ fontSize: 24 }}>📚</Text>
             </View>
             <View style={styles.achievementText}>
-              <Text style={Typography.h3}>Knowledge Seeker</Text>
-              <Text style={Typography.caption}>Mastered 3 new topics this week</Text>
+              <Text style={[Typography.h3, { color: colors.text }]}>Knowledge Seeker</Text>
+              <Text style={[Typography.caption, { color: colors.textSecondary }]}>Mastered 3 new topics this week</Text>
             </View>
           </GlassCard>
         </View>
@@ -78,7 +99,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1 },
   scrollContent: { padding: 20, flexGrow: 1, paddingBottom: 100 },
   header: {
     flexDirection: 'row',
@@ -93,24 +114,27 @@ const styles = StyleSheet.create({
   avatar: {
     width: 96,
     height: 96,
-    borderRadius: 48,
-    backgroundColor: Colors.surfaceHighlight,
-    borderWidth: 2,
-    borderColor: Colors.primary,
+    resizeMode: 'contain',
   },
   proBadge: {
-    backgroundColor: 'rgba(251, 192, 45, 0.2)',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: Colors.primary,
     marginTop: 8,
   },
   proText: {
     ...Typography.small,
-    color: Colors.primary,
     fontWeight: 'bold',
+  },
+  themeToggleCard: {
+    padding: 16,
+    marginBottom: 24,
+  },
+  themeToggleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   statsRow: {
     flexDirection: 'row',
@@ -135,7 +159,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: Colors.surfaceHighlight,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
